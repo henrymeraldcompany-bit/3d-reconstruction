@@ -39,7 +39,7 @@ Then open `http://localhost:8080` in a WebGL 2 browser. All application code and
 
 ## Publishing on GitHub Pages
 
-In the repository, open **Settings → Pages**, set **Deploy from a branch**, choose **main** and **/(root)**, then save. The site will be published at the URL above.
+In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source. Save the setting once. The included workflow then checks the JavaScript and required assets and deploys automatically on each push to `main`. GitHub requires the repository owner to enable Pages once; the connected GitHub integration cannot grant that setting itself.
 
 ## Credits and licensing
 
