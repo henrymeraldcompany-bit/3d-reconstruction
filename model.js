@@ -153,10 +153,14 @@ function makeWing(scene,position,rotation,length,depth=8.6,tag='Gallery'){
    box(g,[xx,7.25,front+.02],[.54,.2,.62],M.warm);
    box(g,[xx,.28,front+.02],[.58,.5,.68],M.warm);
   }
-  // Warm wall lantern between the shop bays.
-  const lamp=new T.PointLight(0xffce89,0,.0); // intensity is enabled by the night switch below
-  lamp.position.set(x,2.3,front+.6);lamp.distance=6;lamp.decay=2;g.add(lamp);
-  g.userData.nightLights??=[];g.userData.nightLights.push(lamp);
+
+ }
+ // A small number of warm fixtures illuminate each wing without overloading phone GPUs.
+ g.userData.nightLights=[];
+ for(const x of [-length*.28,length*.28]){
+  const lamp=new T.PointLight(0xffce89,0,10,2);
+  lamp.position.set(x,2.7,front+.65);lamp.distance=13;lamp.decay=2;g.add(lamp);
+  g.userData.nightLights.push(lamp);
  }
  // Continuous balcony and parapet fascia.
  box(g,[0,4.03,front+.67],[length,.12,1.42],M.concrete);
@@ -303,7 +307,7 @@ export function buildPlaza(scene){
  // Soft, broad ambient fill and a strong directional key create legible daylight shadows.
  const ambient=new T.HemisphereLight(0xe1e8ef,0x8e7962,1.65);scene.add(ambient);
  const sun=new T.DirectionalLight(0xffe5bf,3.15);sun.position.set(-24,34,22);sun.castShadow=true;
- sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.camera.near=.5;sun.shadow.camera.far=100;sun.shadow.normalBias=.035;sun.shadow.bias=-.00018;scene.add(sun);scene.add(sun.target);
+ sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.camera.near=.5;sun.shadow.camera.far=100;sun.shadow.normalBias=.035;sun.shadow.bias=-.00018;scene.add(sun);scene.add(sun.target);
  const fill=new T.DirectionalLight(0xc6d8ed,.55);fill.position.set(22,16,-22);scene.add(fill);
  scene.background=new T.Color(0xc3d0d1);scene.fog=new T.Fog(0xc3d0d1,64,120);
  addConcreteYard(scene);
