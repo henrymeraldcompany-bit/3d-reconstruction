@@ -477,7 +477,7 @@ export function buildPlaza(scene){
  initMaterials();
  const sky=new T.HemisphereLight(0xd8e6f4,0x8b725c,1.25);scene.add(sky);
  const sun=new T.DirectionalLight(0xffdfbd,2.45);sun.position.set(-35,48,25);sun.castShadow=true;
- const phone=matchMedia('(pointer:coarse)').matches;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
+ const phone=matchMedia('(pointer:coarse)').matches,qa=!!navigator.webdriver;sun.shadow.mapSize.set(qa?1024:phone?768:2048,qa?1024:phone?768:2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
  const fill=new T.DirectionalLight(0xd6e3ef,.38);fill.position.set(28,20,-36);scene.add(fill);
  const skyTexture=makeSkyTexture();scene.background=skyTexture;scene.fog=new T.FogExp2(0xc4cecf,.0018);
  // Dusty hard-packed yard, with a lightly undulating surface and worn wheel paths.
