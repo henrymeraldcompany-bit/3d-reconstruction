@@ -154,7 +154,7 @@ function plane(parent,w,h,material,p,rotation=[-Math.PI/2,0,0],repeat=[1,1]){
 function makeMainRoof(g,L,D,frontZ,backZ,yFront=7.95,yBack=8.75){
  const x=L/2,front=frontZ+.42,back=backZ-.35;
  quad(g,[[-x,yBack,back],[x,yBack,back],[x,yFront,front],[-x,yFront,front]],B.roof,L/2.5);
- for(let i=0;i<=Math.floor(L/.9);i++){
+ for(let i=0;i<=Math.floor(L/.18);i++){
   const px=-x+i*.9, t=(front-back), rise=yFront-yBack;
   rod(g,[px,yBack+.035,back],[px,yFront+.035,front],.025,B.steel,5);
  }
@@ -172,7 +172,7 @@ function addShutter(parent,x,y,z,w,h,material=B.shutter){
  meshBox(parent,[x,y,z],[w,h,.12],B.dark,0,1.2);
  meshBox(parent,[x,y,z+.075],[w-.12,h-.1,.055],material,0,.9);
  // Actual horizontal slat edges make the shutters read as separate rolled or louvered strips.
- for(let yy=y-h*.44;yy<y+h*.46;yy+=.105)box(parent,[x,yy,z+.118],[w-.16,.018,.018],B.iron,0,false);
+ for(let yy=y-h*.44;yy<y+h*.46;yy+=.105)box(parent,[x,yy,z+.118],[w-.16,.018,.018],material===B.wood?B.dark:B.iron,0,false);
  rod(parent,[x-w*.44,y-h*.48,z+.15],[x+w*.44,y-h*.48,z+.15],.021,B.steel,6);
 }
 function addBalconyRail(parent,x0,x1,z,y){
@@ -240,7 +240,7 @@ function makeWing(scene,pos,rotation,L,D,tag){
   const x=-L/2+bay*(i+.5),w=bay-.32;
   meshBox(g,[x,1.82,front-.17],[w,2.95,.32],B.dark,0,.9);
   // Interior shutter and a shallow recessed perimeter frame.
-  addShutter(g,x,1.72,front+.015,w*.78,2.45,(i%5===1)?B.wood:B.shutter);
+  addShutter(g,x,1.72,front+.015,w*.78,2.45,(i%4===0)?B.shutter:B.wood);
   // Some units are visibly open or partly open; the inside remains dark and undefined.
   if(i%5===2){
    meshBox(g,[x,1.5,front+.09],[w*.78,2.0,.035],B.black,0,1);
@@ -272,6 +272,12 @@ function makeWing(scene,pos,rotation,L,D,tag){
    // diagonal shoulder brackets under the high lintel
    const a=[xx-edge*.22,7.18,front+.16],b=[xx,7.48,front+.16];
    rod(g,a,b,.052,B.plaster,6);
+  }
+  // Shallow lintel with chamfered shoulders, matching the stepped upper-storey openings.
+  meshBox(g,[x,6.92,front+.17],[w*.74,.18,.28],B.plaster,0,.8);
+  for(const side of [-1,1]){
+   const start=[x+side*w*.37,6.85,front+.17],end=[x+side*w*.26,7.17,front+.17];
+   rod(g,start,end,.07,B.plaster,6);
   }
   addVents(g,x,front+.24,7.05);
   // Continuous narrow upper corridor balcony, stone edge and plain tubular rail.
