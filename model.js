@@ -179,14 +179,14 @@ function addBalconyRail(parent,x0,x1,z,y){
  rod(parent,[x0,y,z],[x1,y,z],.035,B.iron);
  rod(parent,[x0,y-.48,z],[x1,y-.48,z],.027,B.iron);
  rod(parent,[x0,y-.9,z],[x1,y-.9,z],.025,B.iron);
- const count=Math.ceil((x1-x0)/.85);
+ const count=Math.ceil((x1-x0)/1.6);
  for(let i=0;i<=count;i++){const x=x0+(x1-x0)*i/count;rod(parent,[x,y-.9,z],[x,y,z],.018,B.iron,6);}
 }
 function makeAwning(parent,x,w,frontZ,variant=0){
  const back=frontZ-.05,front=frontZ+2.65+rnd(-.18,.18),backY=3.72,frontY=3.08+rnd(-.16,.12);
  const roofMat=variant%4===0?B.awning:B.roof;
  quad(parent,[[x-w/2,backY,back],[x+w/2,backY,back],[x+w/2,frontY,front],[x-w/2,frontY,front]],roofMat,w/3);
- for(let i=0;i<=Math.ceil(w/.55);i++){
+ for(let i=0;i<=Math.ceil(w/.9);i++){
   const xx=x-w/2+i*w/Math.ceil(w/.55);
   rod(parent,[xx,backY+.04,back],[xx,frontY+.04,front],.018,B.iron,5);
  }
@@ -208,6 +208,24 @@ function makeTileStep(parent,x,w,z,variant=0){
   }
  }
 }
+function addPlasticChair(parent,x,y,z,color=0x315d55){
+ const chair=mat(color,.82,0);
+ meshBox(parent,[x,y+.47,z],[.46,.085,.44],chair,0,.6);
+ meshBox(parent,[x,y+.76,z-.16],[.46,.58,.075],chair,-.05,.6);
+ for(const sx of [-1,1])for(const sz of [-1,1])rod(parent,[x+sx*.17,y+.42,z+sz*.16],[x+sx*.17,y+.05,z+sz*.16],.025,chair,6);
+}
+function addShopProps(parent,x,z,variant=0){
+ // Shadowed, deliberately low-contrast stock: sacks, timber crates, stools and shelving.
+ const wood=mat(0x644d39,.94),crate=mat(0x765a3e,.95),sack=mat(0xa99a7e,.98);
+ meshBox(parent,[x-.55,.68,z],[.65,.62,.62],crate,0,.55);
+ meshBox(parent,[x+.42,.48,z+.08],[.5,.45,.48],wood,0,.5);
+ for(let j=0;j<3;j++){
+  const bag=new T.Mesh(new T.SphereGeometry(.23,10,8),sack);
+  bag.scale.set(1,.72,.76);bag.position.set(x-.08+j*.2,.35+(j%2)*.19,z+.38);parent.add(bag);
+ }
+ meshBox(parent,[x,1.18,z-.32],[1.45,.09,.5],wood,0,.55);
+ for(let j=0;j<4;j++)meshBox(parent,[x-.5+j*.33,1.43,z-.32],[.28,.36,.25],j%2?crate:sack,0,.4);
+}
 function makeWing(scene,pos,rotation,L,D,tag){
  const g=new T.Group();g.position.set(...pos);g.rotation.y=rotation;scene.add(g);
  const front=D/2,back=-D/2,bays=Math.round(L/3.15),bay=L/bays;
@@ -224,9 +242,14 @@ function makeWing(scene,pos,rotation,L,D,tag){
   // Interior shutter and a shallow recessed perimeter frame.
   addShutter(g,x,1.72,front+.015,w*.78,2.45,(i%5===1)?B.wood:B.shutter);
   // Some units are visibly open or partly open; the inside remains dark and undefined.
-  if(i%6===2){
+  if(i%5===2){
    meshBox(g,[x,1.5,front+.09],[w*.78,2.0,.035],B.black,0,1);
-   for(let j=0;j<3;j++)box(g,[x-w*.26+j*w*.26,.72,front+.18],[.26,.5,.3],B.wood,0,false);
+   addShopProps(g,x,front+.46,i);
+   addPlasticChair(g,x-.62,.02,front+1.13,0x3e675b);
+   addPlasticChair(g,x+.62,.02,front+1.13,0x466d5d);
+  }else if(i%7===4){
+   meshBox(g,[x,1.0,front+.35],[1.15,.95,.62],B.wood,0,.65);
+   for(let j=0;j<3;j++)meshBox(g,[x-.38+j*.38,1.65,front+.4],[.3,.24,.25],B.sack,0,.45);
   }
   // Ground columns at each shop bay edge.
   for(const edge of [-1,1]){
@@ -254,6 +277,12 @@ function makeWing(scene,pos,rotation,L,D,tag){
   // Continuous narrow upper corridor balcony, stone edge and plain tubular rail.
   meshBox(g,[x,4.06,front+.52],[w,.16,1.15],B.concrete,0,.75);
   addBalconyRail(g,x-w*.49,x+w*.49,front+1.05,4.75);
+  // Worn fascia panels and small utility plates; no unsupported business names are invented.
+  if(i%3!==1){
+   const fascia=i%4===0?B.cream:B.dark;
+   meshBox(g,[x,3.34,front+.26],[Math.min(w*.68,2.05),.31,.07],fascia,0,.65);
+   box(g,[x,3.34,front+.305],[Math.min(w*.5,1.45),.018,.018],i%4===0?B.blue:B.steel,0,false);
+  }
   // Individual wall lanterns and small numbering/utility plate without invented shop names.
   meshBox(g,[x,2.76,front+.28],[.16,.22,.035],B.dark,0,.3);
   // Recess shadows and fascia.
@@ -268,7 +297,7 @@ function makeWing(scene,pos,rotation,L,D,tag){
  // Roof and gutters. The roof slopes away toward the rear, as visible in the photographs.
  makeMainRoof(g,L,D,front,back,7.98,8.78);
  // Main roof fascia, gutter and downpipes at intervals.
- box(g,[0,7.88,front+.42],[L+.7,.15,.3],B.iron,0,false);
+ box(g,[0,7.88,front+.42],[L+.7,.12,.24],B.steel,0,false);
  for(let x=-L/2+1.5;x<L/2;x+=12){
   rod(g,[x,7.9,front+.5],[x,6.8,front+.5],.045,B.steel,7);
   rod(g,[x,6.8,front+.5],[x,0,front+.5],.04,B.steel,7);
@@ -414,6 +443,19 @@ function makeSkyTexture(){
  }
  ctx.putImageData(image,0,0);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true;return tex;
 }
+function addForegroundFence(scene,x,z,length=5){
+ for(const px of [-length/2,length/2]){
+  rod(scene,[x+px,0,z],[x+px,1.18,z],.052,B.iron,8);
+  const cap=new T.Mesh(new T.SphereGeometry(.11,10,8),B.yellow);cap.position.set(x+px,1.24,z);scene.add(cap);
+ }
+ rod(scene,[x-length/2,1.0,z],[x+length/2,1.0,z],.04,B.iron,8);
+ rod(scene,[x-length/2,.14,z],[x+length/2,.14,z],.03,B.iron,8);
+ for(let i=0;i<11;i++){
+  const px=x-length/2+.3+i*(length-.6)/10;
+  rod(scene,[px,.15,z],[px,.98,z],.02,B.iron,6);
+  const ring=new T.Mesh(new T.TorusGeometry(.15,.022,6,14),B.iron);ring.position.set(px,.57,z);scene.add(ring);
+ }
+}
 function addHillAndHorizon(scene){
  const verts=[],indices=[],cols=[],segments=64;
  for(let z=0;z<=18;z++)for(let x=0;x<=64;x++){
@@ -502,6 +544,7 @@ export function buildPlaza(scene){
  addPerson(scene,[14.5,.0,4.0],Math.PI,0x455e56);
  addPerson(scene,[0.8,.0,22.3],.3,0x72534b);
  addPerson(scene,[-4.1,.0,-2.2],.1,0x5a6f71);
+ addForegroundFence(scene,14.5,33.3,5.2);
  // Far hillside and sparse palms, consistent with the distant green ridge in the photographs.
  addHillAndHorizon(scene);
  addPalm(scene,-28,-21,8.2,1.1);addPalm(scene,28,-24,7.8,1.05);
