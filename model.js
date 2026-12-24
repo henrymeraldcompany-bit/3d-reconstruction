@@ -186,9 +186,10 @@ function makeAwning(parent,x,w,frontZ,variant=0){
  const back=frontZ-.05,front=frontZ+1.82+rnd(-.18,.18),backY=3.72,frontY=3.08+rnd(-.16,.12);
  const roofMat=variant%4===0?B.awning:B.roof;
  quad(parent,[[x-w/2,backY,back],[x+w/2,backY,back],[x+w/2,frontY,front],[x-w/2,frontY,front]],roofMat,w/3);
- for(let i=0;i<=Math.ceil(w/.9);i++){
-  const xx=x-w/2+i*w/Math.ceil(w/.55);
-  rod(parent,[xx,backY+.04,back],[xx,frontY+.04,front],.018,B.iron,5);
+ const ribCount=Math.max(2,Math.ceil(w/.9));
+ for(let i=0;i<=ribCount;i++){
+  const xx=x-w/2+i*w/ribCount;
+  rod(parent,[xx,backY+.04,back],[xx,frontY+.04,front],.014,B.iron,5);
  }
  box(parent,[x,(frontY+backY)/2,front],[w+.1,.1,.16],B.iron);
  for(const s of [-1,1])rod(parent,[x+s*w*.4,3.65,back],[x+s*w*.4,frontY-.1,front],.035,B.iron,6);
