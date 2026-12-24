@@ -338,6 +338,27 @@ function addVehicle(scene,pos,rotation,color,kind='car'){
   box(g,[2.08,.88,.57],[.06,.2,.22],B.white,0,false);box(g,[2.08,.88,-.57],[.06,.2,.22],B.white,0,false);
   box(g,[-2.08,.82,.58],[.06,.17,.2],B.red,0,false);box(g,[-2.08,.82,-.58],[.06,.17,.2],B.red,0,false);
   if(kind==='suv')meshBox(g,[0,1.83,0],[2.2,.14,1.65],body,0,1);
+ }else if(kind==='van'){
+  // Long-roof commercial passenger minibus with a separate glazed cabin and sliding-door seams.
+  meshBox(g,[0,.93,0],[4.35,1.25,1.88],body,0,1.1);
+  meshBox(g,[-.05,1.65,0],[3.35,.62,1.82],body,0,1.1);
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++){
+    const xx=-1.28+i*.78;
+    meshBox(g,[xx,1.68,side*.948],[.58,.38,.045],glass,0,.8);
+    rod(g,[xx-.31,1.43,side*.97],[xx+.31,1.43,side*.97],.014,B.iron,5);
+   }
+   for(const x of [-1.35,1.42]){
+    const wheel=new T.Mesh(new T.CylinderGeometry(.39,.39,.21,24),B.rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.42,side*.96);wheel.castShadow=true;g.add(wheel);
+    const hub=new T.Mesh(new T.CylinderGeometry(.19,.19,.22,16),B.chrome);hub.rotation.x=Math.PI/2;hub.position.set(x,.42,side*.97);g.add(hub);
+   }
+   const mirror=new T.Mesh(new T.BoxGeometry(.18,.12,.2),B.chrome);mirror.position.set(1.75,1.35,side*1.02);g.add(mirror);
+  }
+  meshBox(g,[2.12,1.34,0],[.08,.62,1.4],glass,0,.8);
+  box(g,[2.19,.88,.62],[.07,.18,.24],B.white,0,false);
+  box(g,[2.19,.88,-.62],[.07,.18,.24],B.white,0,false);
+  box(g,[-2.19,.85,.62],[.07,.18,.22],B.red,0,false);
+  box(g,[-2.19,.85,-.62],[.07,.18,.22],B.red,0,false);
  }else if(kind==='truck'){
   meshBox(g,[-.4,.95,0],[2.4,1.2,1.85],body,0,1);
   meshBox(g,[-.25,1.67,0],[1.4,.35,1.75],body,0,1);
@@ -529,14 +550,15 @@ export function buildPlaza(scene){
  }
  for(let i=0;i<7;i++)meshBox(scene,[10.2+i*.38,.35,9.2],[.34,.68,.55],i%2?B.wood:B.sack,0,.7);
  // Vehicles and traffic positions follow the visible foreground/parking arrangements.
- addVehicle(scene,[-6.5,0,7.4],0,0xd7d6cf,'truck');
- addVehicle(scene,[10.2,0,27.2],Math.PI*.5,0x232725,'cargo');
- addVehicle(scene,[12.4,0,7.5],Math.PI*.5,0xe3e0d8,'car');
- addVehicle(scene,[9.8,0,4.6],Math.PI*.5,0x8c9694,'suv');
- addVehicle(scene,[14.4,0,1.7],Math.PI*.5,0x39454a,'car');
- addVehicle(scene,[-2.1,0,2.8],Math.PI*.52,0x9a9d9a,'suv');
- addVehicle(scene,[4.2,0,0.8],Math.PI*.5,0xdeddd6,'car');
- addVehicle(scene,[1.2,0,-12],Math.PI*.5,0x737979,'car');
+ addVehicle(scene,[-12.1,0,8.6],0,0xd7d6cf,'truck');
+ addVehicle(scene,[-8.1,0,8.2],0,0xe4e1d7,'car');
+ addVehicle(scene,[-4.1,0,8.0],0,0x30383d,'suv');
+ addVehicle(scene,[0,0,8.15],0,0x989e9f,'car');
+ addVehicle(scene,[4.2,0,8.35],0,0x202a31,'car');
+ addVehicle(scene,[8.4,0,8.6],0,0x59636a,'suv');
+ addVehicle(scene,[12.4,0,8.85],0,0xd5d2c8,'car');
+ addVehicle(scene,[15.4,0,25.5],Math.PI*.5,0x232725,'cargo');
+ addVehicle(scene,[1.2,0,-12],Math.PI*.5,0xc4a44f,'van');
  // Small human figures stay at the real scale and density visible in the source photographs.
  addPerson(scene,[-9.2,.0,3.6],-.2,0x9b6a53);
  addPerson(scene,[-11.1,.0,5.2],.15,0x965e87);
