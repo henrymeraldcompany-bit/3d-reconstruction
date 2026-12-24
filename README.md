@@ -4,7 +4,7 @@ A mobile-first, explorable Three.js reconstruction of the market plaza shown in 
 
 ## Current reconstruction basis
 
-The source images show two long, opposing two-storey retail rows with terracotta/orange structural bays, recessed dark shopfronts and louvred shutters, upper-level doors and a simple continuous metal balcony rail, individual weathered corrugated awnings, long pale galvanized roofs, tiled entrance steps, occasional metal ramps/handrails, and a broad dusty trading/parking yard. A taller multi-storey market block stands toward the far end. Vehicles, people, loose metal pipes, pallets, stacked supplies and a distant green ridge are visible in the yard and background.
+The source images show two long opposing two-storey retail rows with terracotta/orange structural bays, recessed dark shopfronts and louvred shutters, upper-level openings and a simple metal balcony rail, weathered corrugated awnings, long pale galvanized roofs, tiled entrance steps, metal ramps/handrails, and a broad dusty trading/parking yard. A taller multi-storey market block stands toward the far end. Vehicles, people, loose metal pipes, pallets, stacked supplies, a decorative boundary rail and a distant built-up green ridge are visible in the yard and background.
 
 The arrangement is intentionally not copied from Palm Court. Palm Court is the quality and interaction benchmark only.
 
