@@ -35,6 +35,13 @@ try{
  await check(title.includes('Plaza 3D'),'Page title loads');
  await check(gl,'WebGL 2 canvas is created');
  await check(views===8,'All eight camera presets are present');
+ // Save every principal photographic angle for visual review, not just a functional smoke test.
+ for(let i=0;i<views;i++){
+  await page.locator('#views button').nth(i).click();
+  await page.waitForTimeout(850);
+  await page.screenshot({path:'/tmp/plaza-angle-'+String(i+1).padStart(2,'0')+'.png',fullPage:false});
+ }
+ console.log('Captured eight reconstruction viewpoints for visual comparison.');
  await page.locator('#views button').nth(1).click();
  await page.waitForTimeout(900);
  await check(await page.locator('#views button.active').count()===1,'Camera preset selection works');
@@ -75,6 +82,7 @@ try{
  await mobilePage.waitForTimeout(600);
  const selectVisible=await mobilePage.locator('#view-select').evaluate(el=>getComputedStyle(el).display!=='none');
  await check(selectVisible,'Mobile camera selector replaces the desktop preset bar');
+ await mobilePage.screenshot({path:'/tmp/plaza-mobile.png',fullPage:false});
  await mobilePage.locator('#walk').click();
  const joystickVisible=await mobilePage.locator('#walkpad').evaluate(el=>getComputedStyle(el).display!=='none');
  await check(joystickVisible,'Mobile walking joystick is touch-accessible');
