@@ -155,8 +155,8 @@ function makeMainRoof(g,L,D,frontZ,backZ,yFront=7.95,yBack=8.75){
  const x=L/2,front=frontZ+.42,back=backZ-.35;
  quad(g,[[-x,yBack,back],[x,yBack,back],[x,yFront,front],[-x,yFront,front]],B.roof,L/2.5);
  for(let i=0;i<=Math.floor(L/.18);i++){
-  const px=-x+i*.9, t=(front-back), rise=yFront-yBack;
-  rod(g,[px,yBack+.035,back],[px,yFront+.035,front],.025,B.steel,5);
+  const px=-x+i*.18;
+  rod(g,[px,yBack+.035,back],[px,yFront+.035,front],.009,B.steel,5);
  }
  box(g,[0,yFront-.035,front],[L+.8,.11,.18],B.steel);
  box(g,[0,yBack-.035,back],[L+.8,.11,.18],B.steel);
