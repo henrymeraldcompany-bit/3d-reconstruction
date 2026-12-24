@@ -13,7 +13,7 @@ plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
 controls.target.set(0,3.1,-13);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
 const views=[
 {name:'Photo 01 · Main entrance',pos:[-3,2.45,47],target:[0,3.1,-16],fov:60},
-{name:'Photo 02 · West approach',pos:[-24,2.9,28],target:[0,4.1,-18],fov:54},
+{name:'Photo 02 · West approach',pos:[-8.5,2.9,28],target:[-18,4.1,-5],fov:54},
 {name:'Photo 03 · Long elevation',pos:[-2.5,2.25,13],target:[-18,3.8,7],fov:50},
 {name:'Photo 04 · Shopfront detail',pos:[0.5,2.25,10],target:[-18,3.8,10],fov:48},
 {name:'Photo 05 · Far market end',pos:[-1,2.8,5],target:[0,5.2,-31],fov:54},
