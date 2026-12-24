@@ -132,7 +132,7 @@ function makeWing(scene,position,rotation,length,depth=8.6,tag='Gallery'){
   }
   // Warm wall lantern between the shop bays.
   const lamp=new T.PointLight(0xffce89,0,.0); // intensity is enabled by the night switch below
-  lamp.position.set(x,2.3,front+.6);lamp.distance=6;lamp.decay=2;scene.add(lamp);
+  lamp.position.set(x,2.3,front+.6);lamp.distance=6;lamp.decay=2;g.add(lamp);
   g.userData.nightLights??=[];g.userData.nightLights.push(lamp);
  }
  // Continuous balcony and parapet fascia.
@@ -288,7 +288,7 @@ export function buildPlaza(scene){
  const wings=[
   makeWing(scene,[-16,0,-.5],Math.PI/2,32,8.4,'West gallery'),
   makeWing(scene,[16,0,-.5],-Math.PI/2,32,8.4,'East gallery'),
-  makeWing(scene,[0,0,-15.6],Math.PI,32,8.4,'Rear gallery')
+  makeWing(scene,[0,0,-15.6],0,32,8.4,'Rear gallery')
  ];
  // Covered links at the inside corners give the courtyard a continuous arcade.
  for(const x of [-15.9,15.9]){
