@@ -12,12 +12,12 @@ scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08
 plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
 controls.target.set(0,3.1,-13);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
 const views=[
-{name:'Yard entrance',pos:[-3,2.45,47],target:[0,3.1,-16],fov:60},
-{name:'West arcade',pos:[-4.8,2.7,26],target:[-18,4.1,-5],fov:54},
-{name:'West shopfront',pos:[0.5,2.25,10],target:[-18,3.8,10],fov:48},
-{name:'East retail row',pos:[8,2.5,18],target:[18,3.8,-8],fov:53},
-{name:'Far market block',pos:[-1,2.8,5],target:[0,5.2,-31],fov:54},
-{name:'Parking and loading',pos:[2,2.5,32],target:[1,1,13],fov:56},
+{name:'Photo 01 · Main entrance',pos:[-3,2.45,47],target:[0,3.1,-16],fov:60},
+{name:'Photo 02 · West approach',pos:[-24,2.9,28],target:[0,4.1,-18],fov:54},
+{name:'Photo 03 · Long elevation',pos:[-2.5,2.25,13],target:[-18,3.8,7],fov:50},
+{name:'Photo 04 · Shopfront detail',pos:[0.5,2.25,10],target:[-18,3.8,10],fov:48},
+{name:'Photo 05 · Far market end',pos:[-1,2.8,5],target:[0,5.2,-31],fov:54},
+{name:'Photo 06 · Parking frontage',pos:[-1,2.5,34],target:[15,3.6,-5],fov:56},
 {name:'Balcony detail',pos:[-9.2,4.5,10],target:[-18,5.2,2],fov:48},
 {name:'Aerial overview',pos:[0,43,32],target:[0,1,-8],fov:49}
 ];
