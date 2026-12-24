@@ -39,6 +39,19 @@ jobs:
           test -s assets/plaza-gallery.webp
           test -s manifest.json
           test -s sw.js
+      - name: Install headless browser for visual smoke tests
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test desktop and mobile interactions
+        run: node qa/smoke-test.mjs
+      - name: Save desktop QA screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plaza-3d-desktop-preview
+          path: /tmp/plaza-desktop.png
+          if-no-files-found: ignore
       - name: Check GitHub Pages setup
         id: pages
         env:
