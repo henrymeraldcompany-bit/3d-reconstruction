@@ -439,11 +439,11 @@ export function buildPlaza(scene){
  const fill=new T.DirectionalLight(0xd6e3ef,.38);fill.position.set(28,20,-36);scene.add(fill);
  const skyTexture=makeSkyTexture();scene.background=skyTexture;scene.fog=new T.FogExp2(0xc4cecf,.0018);
  // Dusty hard-packed yard, with a lightly undulating surface and worn wheel paths.
- const groundGeo=new T.PlaneGeometry(88,100,128,144);groundGeo.rotateX(-Math.PI/2);
+ const groundGeo=new T.PlaneGeometry(110,130,144,168);groundGeo.rotateX(-Math.PI/2);
  const gp=groundGeo.attributes.position,guv=groundGeo.attributes.uv;
- for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,Math.sin(x*.25+z*.12)*.025+Math.sin(z*.51)*.018+rnd(-.009,.009));guv.setXY(i,(x+44)/2.3,(z+50)/2.3);}
+ for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,Math.sin(x*.25+z*.12)*.025+Math.sin(z*.51)*.018+rnd(-.009,.009));guv.setXY(i,(x+55)/2.3,(z+65)/2.3);}
  guv.needsUpdate=true;groundGeo.computeVertexNormals();
- const ground=new T.Mesh(groundGeo,B.dirt);ground.position.set(0,-.12,-4);ground.receiveShadow=true;scene.add(ground);
+ const ground=new T.Mesh(groundGeo,B.dirt);ground.position.set(0,-.12,-5);ground.receiveShadow=true;scene.add(ground);
  const rutMat=new T.MeshStandardMaterial({color:0x6e6357,roughness:1,transparent:true,opacity:.18,depthWrite:false});
  const crackMat=new T.MeshStandardMaterial({color:0x514b44,roughness:1,transparent:true,opacity:.24,depthWrite:false});
  function groundLine(points,radius,material){
@@ -460,8 +460,8 @@ export function buildPlaza(scene){
  for(let i=0;i<280;i++){dummy.position.set(rnd(-32,32),-.04+rnd(-.012,.012),rnd(-38,27));const sc=rnd(.25,1.1);dummy.scale.set(sc,rnd(.2,.65)*sc,rnd(.35,1.2)*sc);dummy.rotation.set(rnd(0,Math.PI),rnd(0,Math.PI),rnd(0,Math.PI));dummy.updateMatrix();grit.setMatrixAt(i,dummy.matrix);}
  grit.instanceMatrix.needsUpdate=true;grit.castShadow=false;grit.receiveShadow=true;scene.add(grit);
  // Paired long retail elevations, aligned to the photographed open market yard.
- const west=makeWing(scene,[-14.3,0,-2],Math.PI/2,51,9.8,'West shop row');
- const east=makeWing(scene,[14.3,0,-2],-Math.PI/2,51,9.8,'East shop row');
+ const west=makeWing(scene,[-18,0,12],Math.PI/2,80,9.8,'West shop row');
+ const east=makeWing(scene,[18,0,12],-Math.PI/2,80,9.8,'East shop row');
  const rear=addMarketBlock(scene);
  // A few lower distant retail blocks are visible beyond the main end building.
  for(const [x,z,w,d] of [[-19,-43,15,8],[19,-43,18,9],[0,-52,31,8]]){
@@ -474,21 +474,21 @@ export function buildPlaza(scene){
  // Foreground: loose pipes, steel sections, pallets and stacked building supplies are visible in the source views.
  const pipeMat=B.steel;
  for(let i=0;i<9;i++){
-  const z=15.2+i*.18,x=-19.6+rnd(-.3,.35);
+  const z=18.2+i*.18,x=-10.6+rnd(-.3,.35);
   const pipe=new T.Mesh(new T.CylinderGeometry(.11,.11,8.4,12),pipeMat);pipe.rotation.z=Math.PI/2;pipe.position.set(x, .28+i*.09,z);pipe.castShadow=true;scene.add(pipe);
  }
  for(let i=0;i<7;i++){
-  const bar=new T.Mesh(new T.CylinderGeometry(.035,.035,7.6,8),B.iron);bar.rotation.z=Math.PI/2;bar.position.set(-16+rnd(-.3,.3),.22+i*.06,16.9+rnd(-.3,.3));bar.castShadow=true;scene.add(bar);
+  const bar=new T.Mesh(new T.CylinderGeometry(.035,.035,7.6,8),B.iron);bar.rotation.z=Math.PI/2;bar.position.set(-9.2+rnd(-.3,.3),.22+i*.06,19.9+rnd(-.3,.3));bar.castShadow=true;scene.add(bar);
  }
  // Sheet stacks and pallets.
  for(let stack=0;stack<3;stack++){
-  const x=-18.5+stack*2.0,z=12.5-stack*.45;
+  const x=-11.1+stack*1.4,z=15.2-stack*.45;
   for(let n=0;n<8;n++){const m=meshBox(scene,[x,.1+n*.075,z],[1.65,.07,2.15],n%2?B.steel:B.awning,0,1);m.rotation.z=.035;}
  }
- for(let i=0;i<7;i++)meshBox(scene,[17.4+i*.38,.35,1.2],[.34,.68,.55],i%2?B.wood:B.sack,0,.7);
+ for(let i=0;i<7;i++)meshBox(scene,[10.2+i*.38,.35,9.2],[.34,.68,.55],i%2?B.wood:B.sack,0,.7);
  // Vehicles and traffic positions follow the visible foreground/parking arrangements.
  addVehicle(scene,[-6.5,0,7.4],0,0xd7d6cf,'truck');
- addVehicle(scene,[8.4,0,8.6],Math.PI*.5,0x232725,'cargo');
+ addVehicle(scene,[10.2,0,27.2],Math.PI*.5,0x232725,'cargo');
  addVehicle(scene,[12.4,0,7.5],Math.PI*.5,0xe3e0d8,'car');
  addVehicle(scene,[9.8,0,4.6],Math.PI*.5,0x8c9694,'suv');
  addVehicle(scene,[14.4,0,1.7],Math.PI*.5,0x39454a,'car');
@@ -500,7 +500,7 @@ export function buildPlaza(scene){
  addPerson(scene,[-11.1,.0,5.2],.15,0x965e87);
  addPerson(scene,[-8.3,.0,6.0],-.4,0xc39253);
  addPerson(scene,[14.5,.0,4.0],Math.PI,0x455e56);
- addPerson(scene,[0.8,.0,12.3],.3,0x72534b);
+ addPerson(scene,[0.8,.0,22.3],.3,0x72534b);
  addPerson(scene,[-4.1,.0,-2.2],.1,0x5a6f71);
  // Far hillside and sparse palms, consistent with the distant green ridge in the photographs.
  addHillAndHorizon(scene);
@@ -512,12 +512,12 @@ export function buildPlaza(scene){
  }
  flushBatches();
  const landmarks=[
-  {id:'west-row',name:'West retail row',point:V(-14,6,-6),description:'Long two-storey shop façade with upper shutters and a continuous metal balcony rail.'},
-  {id:'east-row',name:'East retail row',point:V(14,5,-5),description:'Opposing line of retail units with a long roof and shaded ground-floor frontage.'},
+  {id:'west-row',name:'West retail row',point:V(-18,6,-6),description:'Long two-storey shop façade with upper shutters and a continuous metal balcony rail.'},
+  {id:'east-row',name:'East retail row',point:V(18,5,-5),description:'Opposing line of retail units with a long roof and shaded ground-floor frontage.'},
   {id:'far-block',name:'Far market block',point:V(0,8,-31),description:'The taller block visible at the distant end of the open yard.'},
   {id:'yard',name:'Open trading yard',point:V(0,.2,1),description:'The broad hard-packed yard used for loading, parking and movement between the shop rows.'},
-  {id:'parking',name:'Parking and loading',point:V(11,.4,8),description:'Vehicle parking and loading near the open forecourt.'},
-  {id:'materials',name:'Construction materials',point:V(-18,.8,15),description:'Pipes and metal sections resting beside the market frontage.'}
+  {id:'parking',name:'Parking and loading',point:V(11,.4,18),description:'Vehicle parking and loading near the open forecourt.'},
+  {id:'materials',name:'Construction materials',point:V(-10,.8,18),description:'Pipes and metal sections resting beside the market frontage.'}
  ];
  function setNight(on){
   sun.intensity=on?.32:2.45;sky.intensity=on?.5:1.25;fill.intensity=on?.15:.38;
