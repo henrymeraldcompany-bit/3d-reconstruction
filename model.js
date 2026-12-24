@@ -14,9 +14,15 @@ const M={
  sign:mat(0x332e28),sack:mat(0xb3a086),orange:mat(0xb97442)
 };
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// Repeated architectural pieces are accumulated and flushed as InstancedMesh batches.
+// This preserves the detailed geometry while keeping mobile draw calls and memory far lower.
+const boxBatches=new Map(),rodBatches=new Map();
+function batchKey(parent,material,extra=''){return parent.uuid+'|'+material.uuid+'|'+extra;}
 function box(parent,p,dims,material,rot=0,cast=true){
- const mesh=new T.Mesh(new T.BoxGeometry(...dims),material);
- mesh.position.set(p[0],p[1],p[2]);mesh.rotation.y=rot;mesh.castShadow=cast;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ const key=batchKey(parent,material,'box|'+(cast?'shadow':'plain'));
+ let batch=boxBatches.get(key);
+ if(!batch){batch={parent,material,cast,items:[]};boxBatches.set(key,batch);}
+ batch.items.push({p,dims,rot});
 }
 function cylinder(parent,p,r1,r2,h,material,segments=12,rotation=[0,0,0]){
  const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,segments),material);
@@ -24,9 +30,26 @@ function cylinder(parent,p,r1,r2,h,material,segments=12,rotation=[0,0,0]){
 }
 function rod(parent,a,b,r,material,segments=8){
  const start=V(...a),end=V(...b),delta=end.clone().sub(start);
- const m=new T.Mesh(new T.CylinderGeometry(r,r,delta.length(),segments),material);
- m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());
- m.castShadow=true;parent.add(m);return m;
+ const key=batchKey(parent,material,'rod|'+segments);
+ let batch=rodBatches.get(key);
+ if(!batch){batch={parent,material,segments,items:[]};rodBatches.set(key,batch);}
+ batch.items.push({mid:start.add(end).multiplyScalar(.5),dir:delta.normalize(),length:delta.length(),radius:r});
+}
+function flushInstances(){
+ const dummy=new T.Object3D();
+ for(const batch of boxBatches.values()){
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),batch.material,batch.items.length);
+  mesh.castShadow=batch.cast;mesh.receiveShadow=true;mesh.instanceMatrix.setUsage(T.StaticDrawUsage);
+  batch.items.forEach((item,i)=>{dummy.position.set(...item.p);dummy.rotation.set(0,item.rot,0);dummy.scale.set(...item.dims);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();batch.parent.add(mesh);
+ }
+ for(const batch of rodBatches.values()){
+  const mesh=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,batch.segments),batch.material,batch.items.length);
+  mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.setUsage(T.StaticDrawUsage);
+  batch.items.forEach((item,i)=>{dummy.position.copy(item.mid);dummy.quaternion.setFromUnitVectors(V(0,1,0),item.dir);dummy.scale.set(item.radius,item.length,item.radius);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();batch.parent.add(mesh);
+ }
+ boxBatches.clear();rodBatches.clear();
 }
 function makeTextTexture(title,sub='PLAZA • MARKET'){
  const c=document.createElement('canvas');c.width=512;c.height=128;
@@ -349,6 +372,7 @@ export function buildPlaza(scene){
  const allNight=[...streetLights.map(o=>o.bulb),...shopLights];
  const litObjects=[...streetLights.map(o=>o.globe)];
  const nightMaterials=[M.glass,M.glassBlue];
+ flushInstances();
  // Landmarks are actual 3D points projected as interactive DOM pins by app.js.
  const landmarks=[
   {id:'front-court',name:'Open forecourt',point:V(0,.12,4.2),description:'The broad paved centre of the plaza, used for access, loading and parking.'},
