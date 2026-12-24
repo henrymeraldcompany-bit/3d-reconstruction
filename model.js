@@ -235,6 +235,8 @@ function makeWing(scene,pos,rotation,L,D,tag){
  meshBox(g,[-L/2+.15,4.0,0],[.3,8.0,D],B.plaster,0,2.3);
  meshBox(g,[L/2-.15,4.0,0],[.3,8.0,D],B.plaster,0,2.3);
  meshBox(g,[0,7.63,0],[L,.32,D],B.concrete,0,2.4);
+ // Light, weathered galvanized soffit keeps the underside readable from the courtyard.
+ meshBox(g,[0,7.435,0],[L-.4,.025,D-.4],B.concrete,0,2.4);
  meshBox(g,[0,.20,0],[L,.38,D],B.concrete,0,2.4);
  // The ground arcade is a deep shadowed recess with exposed reinforced-concrete columns.
  for(let i=0;i<bays;i++){
