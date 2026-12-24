@@ -23,8 +23,11 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',acceptDownloads:true});
  const page=await context.newPage();
  page.on('pageerror',error=>failures.push('Page error: '+error.message));
+ page.on('console',message=>{if(message.type()==='error')failures.push('Console error: '+message.text());});
+ page.on('requestfailed',request=>failures.push('Request failed: '+request.url()+' '+(request.failure()?.errorText||'')));
  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('done'),{timeout:30000});
+ const started=await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('done'),{timeout:12000}).then(()=>true).catch(()=>false);
+ if(!started){const loader=await page.locator('#loader').innerText().catch(()=>'(loader missing)');console.error('Scene startup blocked. Loader text: '+loader);console.error(failures.join('\\n'));throw new Error('3D scene did not finish startup');}
  await page.waitForTimeout(1000);
  const title=await page.title();
  const gl=await page.evaluate(()=>!!document.querySelector('canvas')?.getContext('webgl2'));
@@ -64,8 +67,11 @@ try{
  const mobileContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
  const mobilePage=await mobileContext.newPage();
  mobilePage.on('pageerror',error=>failures.push('Mobile page error: '+error.message));
+ mobilePage.on('console',message=>{if(message.type()==='error')failures.push('Mobile console error: '+message.text());});
+ mobilePage.on('requestfailed',request=>failures.push('Mobile request failed: '+request.url()+' '+(request.failure()?.errorText||'')));
  await mobilePage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
- await mobilePage.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('done'),{timeout:30000});
+ const mobileStarted=await mobilePage.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('done'),{timeout:12000}).then(()=>true).catch(()=>false);
+ if(!mobileStarted){const loader=await mobilePage.locator('#loader').innerText().catch(()=>'(loader missing)');console.error('Mobile scene startup blocked. Loader text: '+loader);console.error(failures.join('\\n'));throw new Error('Mobile 3D scene did not finish startup');}
  await mobilePage.waitForTimeout(600);
  const selectVisible=await mobilePage.locator('#view-select').evaluate(el=>getComputedStyle(el).display!=='none');
  await check(selectVisible,'Mobile camera selector replaces the desktop preset bar');
