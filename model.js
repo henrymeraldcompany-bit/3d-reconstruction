@@ -183,7 +183,7 @@ function addBalconyRail(parent,x0,x1,z,y){
  for(let i=0;i<=count;i++){const x=x0+(x1-x0)*i/count;rod(parent,[x,y-.9,z],[x,y,z],.018,B.iron,6);}
 }
 function makeAwning(parent,x,w,frontZ,variant=0){
- const back=frontZ-.05,front=frontZ+2.65+rnd(-.18,.18),backY=3.72,frontY=3.08+rnd(-.16,.12);
+ const back=frontZ-.05,front=frontZ+1.82+rnd(-.18,.18),backY=3.72,frontY=3.08+rnd(-.16,.12);
  const roofMat=variant%4===0?B.awning:B.roof;
  quad(parent,[[x-w/2,backY,back],[x+w/2,backY,back],[x+w/2,frontY,front],[x-w/2,frontY,front]],roofMat,w/3);
  for(let i=0;i<=Math.ceil(w/.9);i++){
@@ -259,7 +259,7 @@ function makeWing(scene,pos,rotation,L,D,tag){
    meshBox(g,[xx,.18,front+.06],[.48,.28,.64],B.concrete,0,.55);
   }
   // Steel and galvanized canopy broken into individual shop-bay awnings.
-  makeAwning(g,x,w+.18,front,i);
+  if(i%4!==1)makeAwning(g,x,w+.18,front,i);
   // upper floor: warm rust-red recessed bays, deep reveals, shutter doors and ventilation vents.
   const upperFront=front-.33,uy=5.73;
   meshBox(g,[x,5.78,upperFront],[w*.68,2.14,.22],B.shutter,0,.9);
@@ -488,6 +488,35 @@ function addHillAndHorizon(scene){
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.setIndex(indices);geo.computeVertexNormals();
  const hills=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:T.DoubleSide}));hills.receiveShadow=true;scene.add(hills);
+ // Distant low-rise blocks and a few taller apartment silhouettes match the far skyline.
+ const distantBuildings=[
+  {x:-31,z:-67,w:9,d:7,h:13,base:4.6},
+  {x:-13,z:-73,w:11,d:8,h:17,base:5.2},
+  {x:12,z:-70,w:10,d:8,h:14,base:4.8},
+  {x:31,z:-65,w:8,d:7,h:11,base:4.3}
+ ];
+ for(const b of distantBuildings){
+  meshBox(scene,[b.x,b.base+b.h/2,b.z],[b.w,b.h,b.d],B.concrete,0,3.2);
+  meshBox(scene,[b.x,b.base+b.h+.12,b.z],[b.w+.25,.24,b.d+.25],B.cream,0,2.5);
+  for(let floor=0;floor<Math.floor(b.h/2.55);floor++){
+   const yy=b.base+1.25+floor*2.55;
+   for(let bay=0;bay<Math.max(3,Math.floor(b.w/2.2));bay++){
+    const xx=b.x-b.w*.38+bay*(b.w*.76/Math.max(1,Math.floor(b.w/2.2)-1));
+    meshBox(scene,[xx,yy,b.z+b.d/2+.04],[.92,1.2,.055],B.glass,0,.85);
+    box(scene,[xx,yy-.66,b.z+b.d/2+.08],[1.04,.06,.08],B.concrete,0,false);
+   }
+  }
+ }
+ // Slender lattice masts appear on the distant skyline in two source views.
+ for(const [x,z,h] of [[-43,-63,17],[34,-71,14]]){
+  rod(scene,[x,4,z],[x,4+h,z],.045,B.iron,6);
+  for(let y=6;y<h+2;y+=3){
+   rod(scene,[x-.82,y,z],[x+.82,y,z],.018,B.iron,5);
+   rod(scene,[x,y,z-.82],[x,y,z+.82],.018,B.iron,5);
+   rod(scene,[x-.82,y-1,z],[x+.82,y+1,z],.014,B.iron,5);
+   rod(scene,[x+.82,y-1,z],[x-.82,y+1,z],.014,B.iron,5);
+  }
+ }
  // distant tree crown clusters soften the skyline; they are silhouettes, not invented foreground landscaping.
  for(let i=0;i<90;i++){
   const x=rnd(-85,85),z=rnd(-65,-82),y=5+Math.sin(x*.075)*2.8+Math.sin(x*.21+1.8)*1.5;
