@@ -1,12 +1,12 @@
 import * as T from './vendor/three.module.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {buildPlaza} from './model.js';
-const $=id=>document.getElementById(id),canvas=$('scene'),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+const $=id=>document.getElementById(id),canvas=$('scene'),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760,automated=!!navigator.webdriver;
 let renderer,scene,camera,controls,plaza;
 try{renderer=new T.WebGLRenderer({canvas,antialias:!mobile,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});}
 catch(err){$('loader').querySelector('span').textContent='This device could not start WebGL. Open the site in Chrome with hardware acceleration enabled.';throw err;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.8));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,automated?1:mobile?1.25:1.65));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=!mobile&&!automated;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
 scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(0,16,34);
 plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
@@ -63,5 +63,6 @@ window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixe
 controls.addEventListener('change',()=>{});controls.addEventListener('start',()=>{cameraTransition=null;});
 const params=new URLSearchParams(location.search);if(params.get('time')==='night')setNight(true);
 if(params.get('view')==='panorama')$('panorama').click();else if(params.get('view')==='walk')enterWalk(true);else if(params.get('view')){const n=views.findIndex(v=>v.name.toLowerCase().replaceAll(' ','-')===params.get('view'));if(n>=0)goto(n,{silent:true});}
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.06);last=now;if(walking)moveWalker(dt);if(!walking&&!panorama&&cameraTransition){const t=Math.min(1,(now-cameraTransition.started)/cameraTransition.duration),ease=t*t*(3-2*t);camera.position.lerpVectors(cameraTransition.fromPosition,cameraTransition.toPosition,ease);controls.target.lerpVectors(cameraTransition.fromTarget,cameraTransition.toTarget,ease);camera.fov=cameraTransition.fromFov+(cameraTransition.toFov-cameraTransition.fromFov)*ease;camera.updateProjectionMatrix();if(t>=1)cameraTransition=null;}if(panorama){renderer.render(scene,camera);}else{if(!walking)controls.update();renderer.render(scene,camera);}projectPins();}
+let lastRender=0;
+function animate(now){requestAnimationFrame(animate);if(now-lastRender<1000/30)return;lastRender=now;const dt=Math.min((now-last)/1000,.06);last=now;if(walking)moveWalker(dt);if(!walking&&!panorama&&cameraTransition){const t=Math.min(1,(now-cameraTransition.started)/cameraTransition.duration),ease=t*t*(3-2*t);camera.position.lerpVectors(cameraTransition.fromPosition,cameraTransition.toPosition,ease);controls.target.lerpVectors(cameraTransition.fromTarget,cameraTransition.toTarget,ease);camera.fov=cameraTransition.fromFov+(cameraTransition.toFov-cameraTransition.fromFov)*ease;camera.updateProjectionMatrix();if(t>=1)cameraTransition=null;}if(panorama){renderer.render(scene,camera);}else{if(!walking)controls.update();renderer.render(scene,camera);}projectPins();}
 requestAnimationFrame(animate);if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});$('loader').classList.add('done');hint(mobile?'Drag to orbit · Pinch to zoom · Use the controls to explore':'Drag to orbit · Scroll to zoom · Right-drag to pan');
