@@ -1,4 +1,4 @@
-import * as T from './vendor/three-r170.js';
+import * as T from './vendor/three.module.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const mat=(color,roughness=.84,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
