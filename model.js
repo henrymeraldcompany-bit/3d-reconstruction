@@ -391,6 +391,34 @@ function addVehicle(scene,pos,rotation,color,kind='car'){
  }
  return g;
 }
+function addMotorcycle(scene,x,z,rotation=0,paint=0x2f5062){
+ const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);
+ const body=mat(paint,.38,.16),seat=mat(0x242522,.88);
+ for(const xx of [-.82,.82]){
+  const wheel=new T.Mesh(new T.CylinderGeometry(.34,.34,.15,24),B.rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(xx,.37,0);wheel.castShadow=true;g.add(wheel);
+  const rim=new T.Mesh(new T.CylinderGeometry(.19,.19,.16,18),B.chrome);rim.rotation.x=Math.PI/2;rim.position.set(xx,.37,0);g.add(rim);
+  const hub=new T.Mesh(new T.CylinderGeometry(.07,.07,.17,12),B.iron);hub.rotation.x=Math.PI/2;hub.position.set(xx,.37,0);g.add(hub);
+ }
+ rod(g,[-.82,.37,0],[-.12,.72,0],.035,B.steel,7);
+ rod(g,[-.12,.72,0],[.82,.37,0],.032,B.iron,7);
+ rod(g,[.82,.37,0],[.63,1.12,0],.028,B.steel,7);
+ rod(g,[.63,1.12,0],[.84,1.22,0],.028,B.iron,7);
+ rod(g,[-.82,.37,0],[-.42,.91,0],.032,B.iron,7);
+ const tank=new T.Mesh(new T.SphereGeometry(.34,16,12),body);tank.scale.set(1.3,.72,.76);tank.position.set(.08,.91,0);tank.castShadow=true;g.add(tank);
+ meshBox(g,[-.48,.79,0],[.62,.18,.48],B.dark,0,.7);
+ const saddle=new T.Mesh(new T.BoxGeometry(.58,.13,.48),seat);saddle.position.set(-.4,1.08,0);saddle.rotation.z=-.06;g.add(saddle);
+ const motor=new T.Mesh(new T.BoxGeometry(.5,.48,.42),B.iron);motor.position.set(-.05,.54,0);g.add(motor);
+ rod(g,[.65,1.18,-.32],[.65,1.18,.32],.026,B.iron,7);
+ for(const side of [-1,1]){
+  rod(g,[.65,1.15,side*.32],[.58,.56,side*.32],.03,B.steel,7);
+  const mirror=new T.Mesh(new T.SphereGeometry(.065,10,8),B.chrome);mirror.position.set(.5,1.46,side*.35);g.add(mirror);
+  rod(g,[.58,1.26,side*.32],[.5,1.43,side*.35],.018,B.iron,6);
+ }
+ const exhaust=new T.Mesh(new T.CylinderGeometry(.055,.07,.86,12),B.chrome);exhaust.rotation.z=Math.PI/2;exhaust.position.set(-.28,.48,.22);g.add(exhaust);
+ const lamp=new T.Mesh(new T.SphereGeometry(.14,14,10),new T.MeshPhysicalMaterial({color:0xd8d0a8,roughness:.25,metalness:.08,emissive:0x242019}));lamp.position.set(.88,1.02,0);g.add(lamp);
+ box(g,[.98,.66,.22],[.14,.12,.14],B.red,0,false);
+ return g;
+}
 function addPerson(scene,pos,rotation=0,shirt=0x905d49,pose=0){
  const g=new T.Group();g.position.set(...pos);g.rotation.y=rotation;scene.add(g);
  const fabric=mat(shirt,.94,0),pants=mat(0x353a38,.92),skin=mat(0x754c39,.93),shoe=mat(0x1d1e1c,.96);
@@ -594,6 +622,9 @@ export function buildPlaza(scene){
  addVehicle(scene,[12.4,0,8.85],0,0xd5d2c8,'car');
  addVehicle(scene,[15.4,0,25.5],Math.PI*.5,0x232725,'cargo');
  addVehicle(scene,[1.2,0,-12],Math.PI*.5,0xc4a44f,'van');
+ // Parked motorcycles appear beside tiled shop thresholds in the source photographs.
+ addMotorcycle(scene,-10.7,15.8,.08,0x29455d);
+ addMotorcycle(scene,12.1,4.6,Math.PI*.92,0x1d252b);
  // Small human figures stay at the real scale and density visible in the source photographs.
  addPerson(scene,[-9.2,.0,3.6],-.2,0x9b6a53);
  addPerson(scene,[-11.1,.0,5.2],.15,0x965e87);
