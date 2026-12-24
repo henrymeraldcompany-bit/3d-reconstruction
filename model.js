@@ -98,7 +98,7 @@ function surfaceTexture(kind,size=512){
 }
 function initMaterials(){
  for(const key of ['plaster','concrete','dirt','roof','awning','shutter','tile','wood','bark','sack']){
-  const tex=surfaceTexture(key,key==='dirt'||key==='roof'?512:384);
+  const phone=matchMedia('(pointer:coarse)').matches;const tex=surfaceTexture(key,key==='dirt'||key==='roof'?(phone?384:512):(phone?256:384));
   B[key]=new T.MeshStandardMaterial({map:tex.map,bumpMap:tex.bumpMap,bumpScale:key==='dirt'?.12:key==='tile'?.065:key==='plaster'?.035:.022,
    roughnessMap:tex.roughnessMap,roughness:key==='roof'?.84:key==='awning'?.86:.91,metalness:key==='roof'?.14:key==='awning'?.28:0});
  }
@@ -402,6 +402,18 @@ function addMarketBlock(scene){
  }
  return g;
 }
+function makeSkyTexture(){
+ const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');
+ const g=ctx.createLinearGradient(0,0,0,512);g.addColorStop(0,'#aabac4');g.addColorStop(.48,'#c5cfd0');g.addColorStop(.82,'#d4d5cf');g.addColorStop(1,'#d6d0c4');ctx.fillStyle=g;ctx.fillRect(0,0,1024,512);
+ const image=ctx.getImageData(0,0,1024,512),data=image.data;
+ for(let y=0;y<512;y++)for(let x=0;x<1024;x++){
+  const i=(y*1024+x)*4,u=x/1024,v=y/512;
+  const cloud=(Math.sin(u*17+Math.sin(v*9)*1.8)+Math.sin(u*39+v*16)+Math.sin(u*73-v*21))*.11;
+  const wisps=Math.max(0,cloud-.09)*(v>.15&&v<.82?1:.22);
+  data[i]=clamp(data[i]+wisps*66,0,255);data[i+1]=clamp(data[i+1]+wisps*62,0,255);data[i+2]=clamp(data[i+2]+wisps*55,0,255);
+ }
+ ctx.putImageData(image,0,0);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true;return tex;
+}
 function addHillAndHorizon(scene){
  const verts=[],indices=[],cols=[],segments=64;
  for(let z=0;z<=18;z++)for(let x=0;x<=64;x++){
@@ -423,9 +435,9 @@ export function buildPlaza(scene){
  initMaterials();
  const sky=new T.HemisphereLight(0xd8e6f4,0x8b725c,1.25);scene.add(sky);
  const sun=new T.DirectionalLight(0xffdfbd,2.45);sun.position.set(-35,48,25);sun.castShadow=true;
- sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
+ const phone=matchMedia('(pointer:coarse)').matches;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
  const fill=new T.DirectionalLight(0xd6e3ef,.38);fill.position.set(28,20,-36);scene.add(fill);
- scene.background=new T.Color(0xbcc9cd);scene.fog=new T.FogExp2(0xbcc9cd,.0021);
+ const skyTexture=makeSkyTexture();scene.background=skyTexture;scene.fog=new T.FogExp2(0xc4cecf,.0018);
  // Dusty hard-packed yard, with a lightly undulating surface and worn wheel paths.
  const groundGeo=new T.PlaneGeometry(88,100,128,144);groundGeo.rotateX(-Math.PI/2);
  const gp=groundGeo.attributes.position,guv=groundGeo.attributes.uv;
@@ -437,7 +449,7 @@ export function buildPlaza(scene){
  function groundLine(points,radius,material){
   const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)));
   const tube=new T.Mesh(new T.TubeGeometry(curve,Math.max(24,points.length*8),radius,5,false),material);
-  tube.position.y=-.095;tube.castShadow=false;tube.receiveShadow=false;scene.add(tube);
+  tube.position.y=0;tube.castShadow=false;tube.receiveShadow=false;scene.add(tube);
  }
  groundLine([[-11,-.08,22],[-8,-.08,12],[-7.8,-.08,4],[-3,-.08,-5],[0,-.08,-18]],.035,rutMat);
  groundLine([[-9.4,-.08,22],[-6.1,-.08,12],[-5.9,-.08,4],[-1.1,-.08,-5],[2,-.08,-18]],.03,rutMat);
@@ -509,7 +521,7 @@ export function buildPlaza(scene){
  ];
  function setNight(on){
   sun.intensity=on?.32:2.45;sky.intensity=on?.5:1.25;fill.intensity=on?.15:.38;
-  scene.background.set(on?0x151d23:0xbcc9cd);scene.fog.color.set(on?0x151d23:0xbcc9cd);
+  scene.background=on?new T.Color(0x151d23):skyTexture;scene.fog.color.set(on?0x151d23:0xc4cecf);
   lamps.forEach(l=>l.intensity=on?22:0);
  }
  return {setNight,landmarks,wings:[west,east,rear],lights:lamps};
