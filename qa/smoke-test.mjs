@@ -59,6 +59,8 @@ try{
  await page.locator('#help').click();
  await check(await page.locator('#help-content .help-tile').count()===8,'Help describes the interactive features');
  await page.locator('#modal-close').click();
+ const walkBox=await page.locator('#walk').boundingBox();
+ await check(!!walkBox&&walkBox.x>=0&&walkBox.x+walkBox.width<=1440,'Walk control remains inside the desktop viewport');
  await page.locator('#walk').click();
  await check(await page.locator('#walkpad').evaluate(el=>getComputedStyle(el).display!=='none'),'Walking joystick appears');
  await page.locator('#walk').click();
