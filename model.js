@@ -45,11 +45,11 @@ function surfaceTexture(kind,size=512){
    r=base+4;g=base+1;b=base-5;rough=235;height=.42+n*.09;
   }else if(kind==='roof'){
    const corr=(Math.sin(u*size/13)*.5+.5), pat=corr>.86?28:corr>.79?-11:0;
-   const base=151+n*17+grain*5+pat;
+   const base=184+n*14+grain*5+pat;
    r=base+3;g=base+8;b=base+1;rough=150+n*28;height=.43+n*.04+pat*.002;
   }else if(kind==='awning'){
    const corr=(Math.sin(u*size/12)*.5+.5),edge=Math.sin(u*size/5)*.5;
-   const base=69+n*18+grain*8+corr*10+edge*2;
+   const base=104+n*18+grain*8+corr*9+edge*2;
    r=base+5;g=base+3;b=base-2;rough=188;height=.48+n*.06;
    if(rnd()<.006){r+=42;g+=25;b+=8;}
   }else if(kind==='shutter'){
@@ -100,7 +100,7 @@ function initMaterials(){
  for(const key of ['plaster','concrete','dirt','roof','awning','shutter','tile','wood','bark','sack']){
   const tex=surfaceTexture(key,key==='dirt'||key==='roof'?512:384);
   B[key]=new T.MeshStandardMaterial({map:tex.map,bumpMap:tex.bumpMap,bumpScale:key==='dirt'?.12:key==='tile'?.065:key==='plaster'?.035:.022,
-   roughnessMap:tex.roughnessMap,roughness:key==='roof'?.72:key==='awning'?.82:.91,metalness:key==='roof'?.52:key==='awning'?.62:0});
+   roughnessMap:tex.roughnessMap,roughness:key==='roof'?.84:key==='awning'?.86:.91,metalness:key==='roof'?.14:key==='awning'?.28:0});
  }
  B.glass=new T.MeshPhysicalMaterial({color:0x304349,roughness:.19,metalness:.22,clearcoat:.75,clearcoatRoughness:.2});
 }
@@ -158,9 +158,9 @@ function makeMainRoof(g,L,D,frontZ,backZ,yFront=7.95,yBack=8.75){
   const px=-x+i*.9, t=(front-back), rise=yFront-yBack;
   rod(g,[px,yBack+.035,back],[px,yFront+.035,front],.025,B.steel,5);
  }
- box(g,[0,yFront-.04,front],[L+.8,.22,.25],B.iron);
- box(g,[0,yBack-.04,back],[L+.8,.22,.25],B.iron);
- box(g,[0,yBack+.02,back-.12],[L+.4,.1,.22],B.cream);
+ box(g,[0,yFront-.035,front],[L+.8,.11,.18],B.steel);
+ box(g,[0,yBack-.035,back],[L+.8,.11,.18],B.steel);
+ box(g,[0,yBack+.02,back-.12],[L+.4,.08,.18],B.steel);
 }
 function addVents(parent,x,z,y){
  for(let i=0;i<3;i++){
@@ -295,11 +295,17 @@ function addVehicle(scene,pos,rotation,color,kind='car'){
    const win=new T.Shape();win.moveTo(-1.26,1.16);win.lineTo(-.78,1.69);win.lineTo(.27,1.69);win.lineTo(.76,1.17);win.closePath();
    const win2=new T.Mesh(new T.ShapeGeometry(win),glass);win2.position.z=side*.902;win2.castShadow=false;g.add(win2);
    rod(g,[-1.36,1.12,side*.91],[.82,1.12,side*.91],.023,B.iron,5);
+   rod(g,[-.35,.85,side*.93],[.45,.85,side*.93],.018,B.iron,5);
+   const mirror=new T.Mesh(new T.BoxGeometry(.18,.11,.14),B.chrome);mirror.position.set(.72,1.12,side*.96);g.add(mirror);
    for(const xx of [-1.42,1.36]){
     const wheel=new T.Mesh(new T.CylinderGeometry(.4,.4,.22,24),B.rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(xx,.43,side*.83);wheel.castShadow=true;g.add(wheel);
     const hub=new T.Mesh(new T.CylinderGeometry(.20,.20,.23,16),B.chrome);hub.rotation.x=Math.PI/2;hub.position.set(xx,.43,side*.84);g.add(hub);
    }
   }
+  const windShape=new T.Shape();windShape.moveTo(-.72,1.16);windShape.lineTo(-.42,1.72);windShape.lineTo(.42,1.72);windShape.lineTo(.72,1.16);windShape.closePath();
+  const windshield=new T.Mesh(new T.ShapeGeometry(windShape),glass);windshield.position.set(.56,0,0);windshield.rotation.y=Math.PI/2;g.add(windshield);
+  const rearWinShape=new T.Shape();rearWinShape.moveTo(-.62,1.16);rearWinShape.lineTo(-.35,1.72);rearWinShape.lineTo(.35,1.72);rearWinShape.lineTo(.62,1.16);rearWinShape.closePath();
+  const rearGlass=new T.Mesh(new T.ShapeGeometry(rearWinShape),glass);rearGlass.position.set(-1.08,0,0);rearGlass.rotation.y=Math.PI/2;g.add(rearGlass);
   box(g,[2.08,.88,.57],[.06,.2,.22],B.white,0,false);box(g,[2.08,.88,-.57],[.06,.2,.22],B.white,0,false);
   box(g,[-2.08,.82,.58],[.06,.17,.2],B.red,0,false);box(g,[-2.08,.82,-.58],[.06,.17,.2],B.red,0,false);
   if(kind==='suv')meshBox(g,[0,1.83,0],[2.2,.14,1.65],body,0,1);
@@ -422,10 +428,25 @@ export function buildPlaza(scene){
  scene.background=new T.Color(0xbcc9cd);scene.fog=new T.FogExp2(0xbcc9cd,.0021);
  // Dusty hard-packed yard, with a lightly undulating surface and worn wheel paths.
  const groundGeo=new T.PlaneGeometry(88,100,128,144);groundGeo.rotateX(-Math.PI/2);
- const gp=groundGeo.attributes.position;
- for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,Math.sin(x*.25+z*.12)*.025+Math.sin(z*.51)*.018+rnd(-.009,.009));}
- groundGeo.computeVertexNormals();
+ const gp=groundGeo.attributes.position,guv=groundGeo.attributes.uv;
+ for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,Math.sin(x*.25+z*.12)*.025+Math.sin(z*.51)*.018+rnd(-.009,.009));guv.setXY(i,(x+44)/2.3,(z+50)/2.3);}
+ guv.needsUpdate=true;groundGeo.computeVertexNormals();
  const ground=new T.Mesh(groundGeo,B.dirt);ground.position.set(0,-.12,-4);ground.receiveShadow=true;scene.add(ground);
+ const rutMat=new T.MeshStandardMaterial({color:0x6e6357,roughness:1,transparent:true,opacity:.18,depthWrite:false});
+ const crackMat=new T.MeshStandardMaterial({color:0x514b44,roughness:1,transparent:true,opacity:.24,depthWrite:false});
+ function groundLine(points,radius,material){
+  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)));
+  const tube=new T.Mesh(new T.TubeGeometry(curve,Math.max(24,points.length*8),radius,5,false),material);
+  tube.position.y=-.095;tube.castShadow=false;tube.receiveShadow=false;scene.add(tube);
+ }
+ groundLine([[-11,-.08,22],[-8,-.08,12],[-7.8,-.08,4],[-3,-.08,-5],[0,-.08,-18]],.035,rutMat);
+ groundLine([[-9.4,-.08,22],[-6.1,-.08,12],[-5.9,-.08,4],[-1.1,-.08,-5],[2,-.08,-18]],.03,rutMat);
+ groundLine([[8,-.08,23],[6.8,-.08,13],[7.2,-.08,3],[11,-.08,-7]],.032,rutMat);
+ groundLine([[-22,-.08,9],[-14,-.08,8.5],[-6,-.08,8],[2,-.08,7]],.012,crackMat);
+ groundLine([[3,-.08,-1],[5,-.08,-2.3],[6.3,-.08,-5],[8.5,-.08,-6]],.012,crackMat);
+ const gritGeo=new T.IcosahedronGeometry(.055,0),grit=new T.InstancedMesh(gritGeo,mat(0x777065,.98),280),dummy=new T.Object3D();
+ for(let i=0;i<280;i++){dummy.position.set(rnd(-32,32),-.04+rnd(-.012,.012),rnd(-38,27));const sc=rnd(.25,1.1);dummy.scale.set(sc,rnd(.2,.65)*sc,rnd(.35,1.2)*sc);dummy.rotation.set(rnd(0,Math.PI),rnd(0,Math.PI),rnd(0,Math.PI));dummy.updateMatrix();grit.setMatrixAt(i,dummy.matrix);}
+ grit.instanceMatrix.needsUpdate=true;grit.castShadow=false;grit.receiveShadow=true;scene.add(grit);
  // Paired long retail elevations, aligned to the photographed open market yard.
  const west=makeWing(scene,[-14.3,0,-2],Math.PI/2,51,9.8,'West shop row');
  const east=makeWing(scene,[14.3,0,-2],-Math.PI/2,51,9.8,'East shop row');
