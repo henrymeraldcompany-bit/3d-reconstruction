@@ -6,13 +6,13 @@ let renderer,scene,camera,controls,plaza;
 try{renderer=new T.WebGLRenderer({canvas,antialias:!mobile,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});}
 catch(err){$('loader').querySelector('span').textContent='This device could not start WebGL. Open the site in Chrome with hardware acceleration enabled.';throw err;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,automated?1:mobile?1.25:1.65));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!automated;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
-scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(-4.5,5.8,42);
+scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(-4.5,2.45,42);
 plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
-controls.target.set(0,3.2,-12);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
+controls.target.set(0,3.1,-13);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
 const views=[
-{name:'Yard entrance',pos:[-4.5,5.8,42],target:[0,3.2,-12],fov:58},
+{name:'Yard entrance',pos:[-4.5,5.8,42],target:[0,3.1,-13],fov:58},
 {name:'West arcade',pos:[-5.2,8,26],target:[-18,4,-7],fov:53},
 {name:'West shopfront',pos:[2,5.3,5],target:[-18,4.4,5],fov:54},
 {name:'East retail row',pos:[8,7.2,18],target:[18,4,-8],fov:53},
