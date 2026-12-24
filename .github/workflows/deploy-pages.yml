@@ -51,7 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plaza-3d-desktop-preview
-          path: /tmp/plaza-desktop.png
+          path: /tmp/plaza-*.png
           if-no-files-found: ignore
       - name: Check GitHub Pages setup
         id: pages
