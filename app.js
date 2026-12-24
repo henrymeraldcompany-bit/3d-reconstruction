@@ -8,18 +8,18 @@ catch(err){$('loader').querySelector('span').textContent='This device could not 
 renderer.setPixelRatio(Math.min(devicePixelRatio,automated?1:mobile?1.25:1.65));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=!automated;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
-scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(0,5.5,42);
+scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(-4.5,5.8,42);
 plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
 controls.target.set(0,3.2,-12);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
 const views=[
-{name:'Yard entrance',pos:[0,5.5,42],target:[0,3.2,-12],fov:58},
-{name:'West arcade',pos:[-5.2,8,24],target:[-14,4,-7],fov:53},
-{name:'West shopfront',pos:[-8.2,5.2,4],target:[-14.2,4.3,-7],fov:47},
-{name:'East retail row',pos:[6.8,8,17],target:[14,4,-8],fov:52},
-{name:'Far market block',pos:[0.5,10,3],target:[0,6,-31],fov:52},
-{name:'Parking and loading',pos:[2,6.2,27],target:[1,1,8],fov:56},
-{name:'Balcony detail',pos:[-8.5,7.1,13],target:[-14.2,6,-3],fov:43},
-{name:'Aerial overview',pos:[0,43,28],target:[0,1,-8],fov:49}
+{name:'Yard entrance',pos:[-4.5,5.8,42],target:[0,3.2,-12],fov:58},
+{name:'West arcade',pos:[-5.2,8,26],target:[-18,4,-7],fov:53},
+{name:'West shopfront',pos:[2,5.3,5],target:[-18,4.4,5],fov:54},
+{name:'East retail row',pos:[8,7.2,18],target:[18,4,-8],fov:53},
+{name:'Far market block',pos:[-1,10,5],target:[0,6,-31],fov:52},
+{name:'Parking and loading',pos:[2,6.2,31],target:[1,1,13],fov:56},
+{name:'Balcony detail',pos:[-10.5,7.1,10],target:[-18,5.2,2],fov:50},
+{name:'Aerial overview',pos:[0,43,32],target:[0,1,-8],fov:49}
 ];
 let current=0,night=false,walking=false,panorama=false,pinsOn=false,last=performance.now(),toastTimer=0,cameraTransition=null,panoYaw=0,panoPitch=0,renderNeeded=true;
 const $views=$('views'),viewButtons=[];
@@ -39,12 +39,12 @@ $('pins').onclick=()=>{pinsOn=!pinsOn;setPressed('pins',pinsOn);if(!pinsOn)$('in
 $('info-close').onclick=()=>$('info-panel').classList.remove('show');
 function projectPins(){for(const {el,mark} of pinEls){if(!pinsOn||walking||panorama){el.hidden=true;continue;}const p=mark.point.clone().project(camera);if(p.z>1||p.z<0||Math.abs(p.x)>1.03||Math.abs(p.y)>1.03){el.hidden=true;continue;}const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;if(y<76||y>innerHeight-80){el.hidden=true;continue;}el.hidden=false;el.style.left=x+'px';el.style.top=y+'px';}}
 const walkpad=$('walkpad'),nub=$('nub'),stick={x:0,y:0},keys=new Set();let walkYaw=0,walkPitch=-.04,walkPointer=null;
-function enterWalk(on){renderNeeded=true;if(on){panorama=false;walking=true;controls.enabled=false;camera.position.set(0,1.72,18);walkYaw=0;walkPitch=-.04;camera.rotation.order='YXZ';camera.rotation.set(walkPitch,walkYaw,0);walkpad.classList.add('show');setPressed('walk',true);setPressed('panorama',false);$('info-panel').classList.remove('show');hint(mobile?'Drag to look · Use the joystick to walk':'W A S D to move · Drag to look · Arrow keys also move');}else{walking=false;walkpad.classList.remove('show');setPressed('walk',false);keys.clear();stick.x=stick.y=0;nub.style.transform='';goto(current,{silent:true});}}
+function enterWalk(on){renderNeeded=true;if(on){panorama=false;walking=true;controls.enabled=false;camera.position.set(0,1.72,26);walkYaw=0;walkPitch=-.04;camera.rotation.order='YXZ';camera.rotation.set(walkPitch,walkYaw,0);walkpad.classList.add('show');setPressed('walk',true);setPressed('panorama',false);$('info-panel').classList.remove('show');hint(mobile?'Drag to look · Use the joystick to walk':'W A S D to move · Drag to look · Arrow keys also move');}else{walking=false;walkpad.classList.remove('show');setPressed('walk',false);keys.clear();stick.x=stick.y=0;nub.style.transform='';goto(current,{silent:true});}}
 $('walk').onclick=()=>enterWalk(!walking);
 function updateStick(e){const r=walkpad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,max/len);stick.x=dx/max*scale;stick.y=dy/max*scale;nub.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';}
 walkpad.addEventListener('pointerdown',e=>{walkpad.setPointerCapture(e.pointerId);updateStick(e);});walkpad.addEventListener('pointermove',e=>{if(walkpad.hasPointerCapture(e.pointerId))updateStick(e);});walkpad.addEventListener('lostpointercapture',()=>{stick.x=stick.y=0;nub.style.transform='';});
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='Escape')closeModal();if(e.code==='KeyN')setNight(!night);if(e.code==='Digit0')goto(0);});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-function moveWalker(dt){const f=(stick.y<-.12||keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(stick.y>.12||keys.has('KeyS')||keys.has('ArrowDown')?1:0),s=(stick.x>.12||keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(stick.x<-.12||keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(!f&&!s)return;const speed=dt*3.3/Math.max(1,Math.hypot(f,s)),x=camera.position.x+speed*(f*Math.sin(walkYaw)+s*Math.cos(walkYaw)),z=camera.position.z+speed*(-f*Math.cos(walkYaw)+s*Math.sin(walkYaw)),blocked=(z< -24.5&&Math.abs(x)<11.8);if(x>-8.45&&x<8.45&&z>-26&&z<25.5&&!blocked){camera.position.x=x;camera.position.z=z;renderNeeded=true;}}
+function moveWalker(dt){const f=(stick.y<-.12||keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(stick.y>.12||keys.has('KeyS')||keys.has('ArrowDown')?1:0),s=(stick.x>.12||keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(stick.x<-.12||keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(!f&&!s)return;const speed=dt*3.3/Math.max(1,Math.hypot(f,s)),x=camera.position.x+speed*(f*Math.sin(walkYaw)+s*Math.cos(walkYaw)),z=camera.position.z+speed*(-f*Math.cos(walkYaw)+s*Math.sin(walkYaw)),blocked=(z< -24.5&&Math.abs(x)<12.5);if(x>-12.1&&x<12.1&&z>-26&&z<50&&!blocked){camera.position.x=x;camera.position.z=z;renderNeeded=true;}}
 $('panorama').onclick=()=>{if(panorama){panorama=false;setPressed('panorama',false);goto(current,{silent:true});}else{walking=false;walkpad.classList.remove('show');setPressed('walk',false);camera.position.set(0,15,31);camera.rotation.order='YXZ';camera.lookAt(0,3,-5);controls.enabled=false;panorama=true;setPressed('panorama',true);$('info-panel').classList.remove('show');panoYaw=camera.rotation.y;panoPitch=camera.rotation.x;renderNeeded=true;hint('360° look-around · Drag to look in every direction');}};
 canvas.addEventListener('pointerdown',e=>{if(walking||panorama){walkPointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}});
 canvas.addEventListener('pointermove',e=>{if(!walkPointer||walkPointer.id!==e.pointerId)return;const dx=e.clientX-walkPointer.x,dy=e.clientY-walkPointer.y;walkPointer={id:e.pointerId,x:e.clientX,y:e.clientY};if(panorama){panoYaw-=dx*.006;panoPitch=Math.max(-1.15,Math.min(1.15,panoPitch+dy*.004));camera.rotation.set(panoPitch,panoYaw,0,'YXZ');renderNeeded=true;}else if(walking){walkYaw-=dx*.0047;walkPitch=Math.max(-1.05,Math.min(1.05,walkPitch+dy*.0035));camera.rotation.set(walkPitch,walkYaw,0,'YXZ');renderNeeded=true;}});
