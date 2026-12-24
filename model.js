@@ -566,7 +566,7 @@ export function buildPlaza(scene){
  const sun=new T.DirectionalLight(0xffdfbd,2.45);sun.position.set(-35,48,25);sun.castShadow=true;
  const phone=matchMedia('(pointer:coarse)').matches,qa=!!navigator.webdriver;sun.shadow.mapSize.set(qa?1024:phone?768:2048,qa?1024:phone?768:2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
  const fill=new T.DirectionalLight(0xd6e3ef,.38);fill.position.set(28,20,-36);scene.add(fill);
- const skyTexture=makeSkyTexture();scene.background=skyTexture;scene.environment=skyTexture;scene.fog=new T.FogExp2(0xc4cecf,.0018);
+ const skyTexture=makeSkyTexture();scene.background=skyTexture;scene.environment=navigator.webdriver?null:skyTexture;scene.fog=new T.FogExp2(0xc4cecf,.0018);
  // Dusty hard-packed yard, with a lightly undulating surface and worn wheel paths.
  const groundGeo=new T.PlaneGeometry(110,130,144,168);groundGeo.rotateX(-Math.PI/2);
  const gp=groundGeo.attributes.position,guv=groundGeo.attributes.uv;
