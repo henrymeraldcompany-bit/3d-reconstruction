@@ -1,46 +1,40 @@
-# Plaza 3D — Interactive Architectural Reconstruction
+# Plaza 3D — Photo-led Market Reconstruction
 
-A mobile-first, browser-based 3D reconstruction of the market/plaza complex shown in six supplied reference photographs.
+A mobile-first, explorable Three.js reconstruction of the market plaza shown in six original 4K photographs.
 
-## Live experience
+## Current reconstruction basis
 
-After GitHub Pages is enabled for the `main` branch (root folder), the site is served at:
+The source images show two long, opposing two-storey retail rows with terracotta/orange structural bays, recessed dark shopfronts and louvred shutters, upper-level doors and a simple continuous metal balcony rail, individual weathered corrugated awnings, long pale galvanized roofs, tiled entrance steps, occasional metal ramps/handrails, and a broad dusty trading/parking yard. A taller multi-storey market block stands toward the far end. Vehicles, people, loose metal pipes, pallets, stacked supplies and a distant green ridge are visible in the yard and background.
 
-`https://henrymeraldcompany-bit.github.io/3d-reconstruction/`
+The arrangement is intentionally not copied from Palm Court. Palm Court is the quality and interaction benchmark only.
 
-## Scene design
+The reconstructed geometry is photo-derived, not survey-grade. Dimensions and concealed areas are inferred only where necessary; exact interiors, unseen rear elevations, shop identities and precise site measurements are not claimed.
 
-The plaza is built from procedural Three.js geometry. The reconstruction focuses on the repeated two-storey shop bays, upper gallery balconies, metal railings, projecting shop awnings, green pitched/corrugated roofs, broad concrete forecourt, parking, vehicles, small stalls, market supplies and surrounding trees. The six supplied reference views are included in the photo viewer.
+## Material and lighting workflow
 
-This is a visual reconstruction from photographs, not a surveyed BIM model. Dimensions, unseen elevations, exact shop names, and spaces behind visible façades are interpreted rather than measured.
+The scene uses procedural multi-scale surface maps with color, bump and roughness channels for plaster, concrete, dusty earth, galvanized roof sheet, weathered awning metal, louvred shutters, tile, timber, bark and sacks. Roof sheets, reveals, rails, vents, steps, ramps and façade bay rhythm are modelled as geometry. Lighting uses a directional sun, hemisphere fill, shadow maps, atmospheric depth and separate warm night fixtures.
 
-## Controls and features
+## Interactions
 
-- Orbit camera with mouse/touch drag, pinch/scroll zoom and pan.
-- Eight saved camera viewpoints, including close storefront details and an aerial overview.
-- Day and night lighting states with courtyard and shop lights.
-- Live 360-degree equirectangular panorama that can be dragged to look around.
-- First-person walking with desktop WASD/arrow keys and a mobile joystick.
-- Clickable landmark pins with scene descriptions.
-- Reference-photo gallery with individual enlarged views.
-- Fullscreen mode and PNG screenshot capture.
-- Responsive mobile and desktop interface.
-- Installable PWA manifest and service-worker asset cache.
+- Orbit, pan, pinch/scroll zoom and reset camera.
+- Eight saved camera viewpoints designed around the supplied photo angles.
+- Smooth camera transitions.
+- Day/night lighting.
+- 360-degree look-around mode.
+- First-person walk-through, desktop WASD/arrow keys and mobile joystick.
+- Clickable architectural/yard landmark labels.
+- Six-source-photo gallery.
+- Fullscreen and PNG screenshot capture.
+- Responsive desktop/mobile controls and PWA caching.
 
 ## Local preview
 
-Serve this folder with a local static server:
+Serve this folder with a static server, such as `python3 -m http.server 8080`, then open `http://localhost:8080` in a WebGL 2 browser.
 
-```bash
-python3 -m http.server 8080
-```
+## Publishing and QA
 
-Then open `http://localhost:8080` in a WebGL 2 browser. All application code and the Three.js runtime are stored in this repository; the scene does not depend on a hosted 3D service.
+GitHub Actions checks JavaScript syntax, required assets, and the desktop and mobile interactions in headless Chromium before deploying to GitHub Pages. Every push to `main` triggers the workflow. Open **Actions** in this repository to inspect test logs and attached screenshots.
 
-## Publishing on GitHub Pages
+## Runtime and licensing
 
-In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source. Save the setting once. The included workflow then checks the JavaScript and required assets and deploys automatically on each push to `main`. GitHub requires the repository owner to enable Pages once; the connected GitHub integration cannot grant that setting itself.
-
-## Credits and licensing
-
-The 3D runtime is the complete Three.js r170 module, with the matching OrbitControls module, distributed under the MIT License. See `THREE-LICENSE.txt`. The custom plaza model, interface and interaction code are authored for this project. Supplied reference photographs are included solely as visual source material for this reconstruction.
+The application uses the complete local Three.js r170 module and its matching OrbitControls module. See `THREE-LICENSE.txt` for the upstream MIT license.
