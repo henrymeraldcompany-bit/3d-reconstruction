@@ -5,8 +5,8 @@ const $=id=>document.getElementById(id),canvas=$('scene'),mobile=matchMedia('(po
 let renderer,scene,camera,controls,plaza;
 try{renderer=new T.WebGLRenderer({canvas,antialias:!mobile,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});}
 catch(err){$('loader').querySelector('span').textContent='This device could not start WebGL. Open the site in Chrome with hardware acceleration enabled.';throw err;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,automated?1:mobile?1.25:1.65));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,automated?.7:mobile?1.25:1.65));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=!automated;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
 scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(-3,2.45,47);
 plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
