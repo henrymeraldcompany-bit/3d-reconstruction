@@ -1,4 +1,5 @@
-import * as T from './vendor/three-r170.js';
+import * as T from './vendor/three.module.js';
+import {OrbitControls} from './vendor/OrbitControls.js';
 import {buildPlaza} from './model.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 let renderer,scene,camera,controls,plaza;
@@ -8,7 +9,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.8));renderer.setS
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
 scene=new T.Scene();camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,180);camera.position.set(0,16,34);
-plaza=buildPlaza(scene);controls=new T.OrbitControls(camera,canvas);
+plaza=buildPlaza(scene);controls=new OrbitControls(camera,canvas);
 controls.target.set(0,3.2,-4);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=mobile?.58:.78;controls.zoomSpeed=.82;controls.panSpeed=.72;controls.minDistance=4.2;controls.maxDistance=60;controls.minPolarAngle=.16;controls.maxPolarAngle=Math.PI*.485;controls.screenSpacePanning=false;controls.update();
 const views=[
 {name:'Courtyard',pos:[0,16,34],target:[0,3.2,-4],fov:54},
