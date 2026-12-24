@@ -43,4 +43,4 @@ In the repository, open **Settings → Pages** and select **GitHub Actions** as 
 
 ## Credits and licensing
 
-The 3D runtime is Three.js r170, distributed under the MIT License. See `THREE-LICENSE.txt`. The custom plaza model, interface and interaction code are authored for this project. Supplied reference photographs are included solely as visual source material for this reconstruction.
+The 3D runtime is the complete Three.js r170 module, with the matching OrbitControls module, distributed under the MIT License. See `THREE-LICENSE.txt`. The custom plaza model, interface and interaction code are authored for this project. Supplied reference photographs are included solely as visual source material for this reconstruction.
