@@ -11,8 +11,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: plaza-3d-pages-${{ github.sha }}
-  cancel-in-progress: false
+  group: plaza-3d-pages
+  cancel-in-progress: true
 
 jobs:
   validate-and-build:
