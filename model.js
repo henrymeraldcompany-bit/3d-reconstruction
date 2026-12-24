@@ -182,7 +182,7 @@ function addConcreteYard(scene){
  const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
  x.fillStyle='#aaa79e';x.fillRect(0,0,1024,1024);
  let seed=17;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let i=0;i<39000;i++){
+ for(let i=0;i<7200;i++){
   const v=rand(),a=rand()*1024,b=rand()*1024;
   x.fillStyle=v>.5?'rgba(255,255,255,.045)':'rgba(35,34,31,.045)';
   x.fillRect(a,b,rand()*3+1,rand()*2+1);
