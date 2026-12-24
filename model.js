@@ -29,11 +29,11 @@ function cylinder(parent,p,r1,r2,h,material,segments=12,rotation=[0,0,0]){
  m.position.set(...p);m.rotation.set(...rotation);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
 function rod(parent,a,b,r,material,segments=8){
- const start=V(...a),end=V(...b),delta=end.clone().sub(start);
+ const start=V(...a),end=V(...b),delta=end.clone().sub(start),length=delta.length(),dir=delta.clone().normalize();
  const key=batchKey(parent,material,'rod|'+segments);
  let batch=rodBatches.get(key);
  if(!batch){batch={parent,material,segments,items:[]};rodBatches.set(key,batch);}
- batch.items.push({mid:start.add(end).multiplyScalar(.5),dir:delta.normalize(),length:delta.length(),radius:r});
+ batch.items.push({mid:start.add(end).multiplyScalar(.5),dir,length,radius:r});
 }
 function flushInstances(){
  const dummy=new T.Object3D();
