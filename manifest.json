@@ -1,0 +1,18 @@
+{
+  "name": "Plaza 3D — Architectural Experience",
+  "short_name": "Plaza 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17211d",
+  "theme_color": "#17211d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
